@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>清俸折算簿 · 抽一张清代官员卡</title>
+<meta name="description" content="把今天的月薪按实时银价折成清代俸银，看看你能当几品官，再和同品级清代官员比比年龄。">
+<style>
+:root{--bg:#0e0d0c;--panel:#191715;--line:#2e2a25;--text:#efe7d6;--muted:#a1968a;--accent:#e2b85c;--art1:#2a241b;--art2:#110f0d;--ray:rgba(226,184,92,.08);--art-text:#e8c171;--art-sub:#cdb88f;--btn:#e2b85c;--btn-text:#1d1606;--off:#1f1c19;--off-text:#a1968a;--danger:#ff8a75;
+  --serif:"Songti SC","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif}
+[data-tier="0"]{--rar:#9a9a96;--rar-light:#e6e5e0;--rar-dark:#55544f;--rar-glow:rgba(170,170,165,.25)}
+[data-tier="1"]{--rar:#5fb37c;--rar-light:#d4f2dd;--rar-dark:#2c6b42;--rar-glow:rgba(95,179,124,.3)}
+[data-tier="2"]{--rar:#4f8ff0;--rar-light:#d3e3ff;--rar-dark:#24508f;--rar-glow:rgba(79,143,240,.35)}
+[data-tier="3"]{--rar:#b07cf2;--rar-light:#ecdcff;--rar-dark:#5d3596;--rar-glow:rgba(176,124,242,.4)}
+[data-tier="4"]{--rar:#f0c14b;--rar-light:#fff3c4;--rar-dark:#9a6a12;--rar-glow:rgba(240,193,75,.55)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.7 var(--sans);display:flex;justify-content:center}
+.screen{width:100%;max-width:440px;min-height:100vh;display:flex;flex-direction:column;gap:16px;padding:22px 18px 28px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{margin:0;font:700 20px/1 var(--serif);letter-spacing:.2em;color:var(--accent)}
+.price{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.price a{color:inherit}
+.lede{margin:-6px 0 0;color:var(--muted);font-size:13px}
+.card-wrap{perspective:1200px;display:flex;justify-content:center;padding-top:4px}
+.card{position:relative;width:min(300px,100%);padding:10px;border-radius:14px;background:linear-gradient(150deg,var(--rar-light),var(--rar) 45%,var(--rar-dark));
+  box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,0 18px 44px -8px var(--rar-glow)}
+.card.flip{animation:flip 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes flip{0%{transform:rotateY(180deg) scale(.85)}60%{transform:rotateY(-12deg) scale(1.03)}100%{transform:none}}
+.card:after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 45%,transparent 60%);background-size:250% 100%;mix-blend-mode:overlay;pointer-events:none;opacity:0}
+[data-tier="3"] .card:after,[data-tier="4"] .card:after{opacity:1;animation:shine 2.4s 1s ease-in-out infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.inner{background:var(--panel);border-radius:8px;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
+.rarity{font:900 22px/1 var(--sans);letter-spacing:.04em;color:var(--rar);min-width:3ch}
+.score{font:800 14px/1 var(--sans);color:var(--rar);min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
+.title{font:700 16px/1 var(--serif);letter-spacing:.15em}
+.art{height:190px;display:grid;place-content:center;text-align:center;background:repeating-conic-gradient(from 0deg,var(--ray) 0 10deg,transparent 10deg 20deg),radial-gradient(circle,var(--art1),var(--art2) 75%)}
+.art b{font:900 58px/1 var(--serif);color:var(--art-text);letter-spacing:.08em}
+.art span{font:600 13px/1 var(--serif);color:var(--art-sub);letter-spacing:.4em;margin-top:12px;display:block}
+.rank{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rank b{font:900 26px/1 var(--serif);letter-spacing:.06em}
+.rank span{font-size:13px;color:var(--rar);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:10px 4px}
+.stats b{display:block;font:800 19px/1.2 var(--sans);font-variant-numeric:tabular-nums}
+.stats span{font-size:11px;color:var(--muted)}
+.flavor{margin:0;font:500 13px/1.6 var(--serif);color:var(--muted);padding:0 12px 12px;text-align:center;text-wrap:pretty}
+.tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font:800 12px/1 var(--sans)}
+.tiers span{padding:7px 0;border-radius:4px;background:var(--off);color:var(--off-text)}
+.tiers span[aria-current]{background:var(--rar);color:#14110a}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.field{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.field:focus-within{border-color:var(--accent)}
+.field label{font-size:11px;color:var(--muted)}
+.field input{all:unset;font:600 18px/1.3 var(--sans);width:100%;color:var(--text)}
+button{all:unset;cursor:pointer;background:var(--btn);color:var(--btn-text);font:800 16px/1 var(--serif);letter-spacing:.15em;padding:0 16px;border-radius:8px;display:grid;place-content:center;min-height:44px}
+button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.err{min-height:1.2em;margin:-8px 0 0;color:var(--danger);font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font:700 15px/1.6 var(--serif);letter-spacing:.1em;color:var(--accent)}
+.note{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.entry strong{font:700 14px/1.4 var(--serif)}
+.entry small{grid-column:1;color:var(--muted);font-size:12px}
+.entry output{grid-row:1/3;grid-column:2;align-self:center;font-size:12px;font-weight:700}
+.entry output[data-s="yes"]{color:var(--accent)}
+.entry output[data-s="maybe"]{color:var(--art-sub)}
+.entry output[data-s="no"]{color:var(--muted)}
+footer{margin-top:auto;font-size:11px;line-height:1.7;color:var(--muted)}
+footer a{color:inherit}
+dialog{border:0;padding:16px;border-radius:14px;background:var(--panel);color:var(--text);max-width:min(420px,calc(100vw - 24px))}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog img{display:block;width:100%;height:auto;border-radius:10px}
+dialog p{margin:10px 0;font-size:13px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.card.flip,.card:after{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="screen" id="app" data-tier="2">
+  <div class="top">
+    <h1>清俸折算簿</h1>
+    <div class="price" id="price" role="status">正在取银价…</div>
+  </div>
+  <p class="lede">月薪按实时银价折成清代俸银，抽一张你的清代官员卡。</p>
+
+  <div class="card-wrap">
+    <article class="card" id="card" aria-live="polite" aria-label="官员卡">
+      <div class="inner">
+        <div class="head"><span class="rarity" id="c-rarity">—</span><span class="title">清俸官员卡</span><span class="score" id="c-score">—</span></div>
+        <div class="art"><b id="c-bird">待抽</b><span id="c-patch">补子</span></div>
+        <div class="rank"><b id="c-rank">——</b><span id="c-tier"></span></div>
+        <div class="stats">
+          <div><b id="c-silver">—</b><span>年俸（两）</span></div>
+          <div><b id="c-age">—</b><span>年龄</span></div>
+          <div><b id="c-older">—</b><span>同品比你年长</span></div>
+        </div>
+        <p class="flavor" id="c-flavor">填好月薪和年龄，点「抽卡」。</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="tiers" id="tiers" aria-label="五档稀有度"><span>N 普通</span><span>R 优良</span><span>SR 稀有</span><span>SSR 史诗</span><span>UR 传说</span></div>
+
+  <form id="form" novalidate>
+    <div class="field"><label for="salary">月薪（元）</label><input id="salary" inputmode="decimal" maxlength="15" value="5000" autocomplete="off" aria-describedby="err"></div>
+    <div class="field"><label for="age">年龄</label><input id="age" inputmode="numeric" maxlength="2" value="25" autocomplete="off" aria-describedby="err"></div>
+    <button type="submit" id="draw">抽卡</button>
+  </form>
+  <p class="err" id="err" aria-live="polite"></p>
+  <div class="actions">
+    <button type="button" class="ghost" id="save" disabled>保存卡片</button>
+    <button type="button" class="ghost" id="share">复制链接</button>
+  </div>
+
+  <details id="register">
+    <summary>俸禄对照</summary>
+    <p class="note" id="annual">获取到银价后显示你的年俸折银。</p>
+    <div id="list"></div>
+    <p class="note">京官按《钦定大清会典则例》基本俸银加禄米（每斛按 0.7–1 两折算），地方官按同治《畿辅通志》俸银加养廉银。超过区间上限才算「已超过」。</p>
+  </details>
+
+  <details>
+    <summary>怎么算的</summary>
+    <p class="note">年俸折银 ＝ 月薪 × 12 ÷ 银价（元/克）÷ 37.301（一库平两约 37.301 克）。所超过的最高一档俸禄定为你的品级。</p>
+    <p class="note">综合分 ＝ 俸禄分与年龄分的平均。俸禄分 ＝ 已超过的俸禄样本占比；年龄分 ＝ 同品级清代官员里比你年长的比例。每 20 分一档：N、R、SR、SSR、UR。</p>
+    <p class="note">同品级年龄样本共 <span id="sample-total"></span> 人次，来自《缙绅录》量化数据库公开版（1760—1798、1850—1864、1900—1912 年任职与品级）与 CBDB 生年按姓名、籍贯配对，取每人首次以该品级出现时的年龄。配对难免有误，仅供娱乐。</p>
+  </details>
+
+  <footer>
+    银价：<a href="https://www.sge.com.cn/sjzx/yshqbg?type=history" target="_blank" rel="noopener">上海黄金交易所 Ag(T+D)</a>，约每 30 分钟更新。
+    年龄数据：<a href="https://doi.org/10.14711/dataset/E9GKRS" target="_blank" rel="noopener">CGED-Q 缙绅录公开版</a>（CC0）、<a href="https://cbdb.hsites.harvard.edu/" target="_blank" rel="noopener">中国历代人物传记资料库 CBDB</a>（CC BY-NC-SA 4.0）。
+    月薪和年龄只在你的浏览器里计算，不会上传。
+  </footer>
+</main>
+
+<dialog id="preview" aria-label="官员卡图片">
+  <img id="preview-img" alt="我的清俸官员卡">
+  <p>手机上长按图片即可保存；电脑上点「下载」。</p>
+  <div class="actions"><button type="button" class="ghost" id="close">关闭</button><button type="button" id="download">下载</button></div>
+</dialog>
+
+<script>
+const AGE_COUNTS = {"一品":{"29":2,"35":1,"38":1,"41":4,"42":4,"44":1,"45":1,"46":1,"47":2,"48":1,"51":1,"52":3,"53":1,"54":1,"55":2,"57":4,"59":2,"60":1,"61":3,"62":1,"63":2,"64":2,"65":2,"66":1,"67":1,"68":1,"69":1,"71":1,"73":1,"75":1,"81":1,"86":1,"88":1,"90":1},"二品":{"21":1,"23":1,"25":1,"26":2,"27":1,"31":1,"32":1,"34":2,"35":4,"36":3,"37":3,"38":3,"39":3,"40":3,"41":4,"42":3,"43":2,"44":1,"45":6,"46":3,"47":1,"48":3,"49":3,"50":2,"51":8,"52":4,"53":2,"54":3,"55":4,"56":4,"57":4,"58":4,"59":4,"60":1,"61":2,"62":1,"63":5,"64":6,"65":2,"66":1,"67":2,"68":4,"69":1,"70":4,"71":2,"73":2,"74":1,"75":1,"76":2,"77":1,"79":1,"85":1,"86":1,"91":1,"93":1},"三品":{"23":1,"24":1,"25":1,"27":1,"29":1,"32":1,"39":2,"41":3,"42":1,"43":3,"44":1,"45":1,"46":1,"47":1,"49":1,"50":1,"51":2,"52":2,"53":2,"55":2,"56":1,"57":1,"58":2,"59":2,"62":1,"64":5,"65":1,"66":1,"67":1,"68":2,"70":1,"71":3,"72":1,"73":1,"77":1,"80":2,"88":1,"91":2,"92":1},"四品":{"16":1,"21":2,"32":1,"34":3,"35":2,"36":3,"37":3,"38":3,"39":7,"40":3,"41":6,"42":5,"44":8,"45":2,"46":3,"47":7,"48":3,"49":8,"50":6,"51":4,"52":4,"53":5,"54":9,"55":6,"56":4,"57":5,"58":6,"59":1,"60":6,"62":2,"63":2,"64":1,"65":1,"66":4,"67":6,"68":2,"69":1,"71":2,"73":2,"74":1,"76":2,"79":1,"80":1,"83":1,"87":1,"90":1,"93":1,"95":2},"五品":{"16":1,"17":1,"18":2,"19":1,"20":1,"21":2,"22":3,"23":1,"24":4,"25":3,"26":5,"27":3,"28":5,"29":10,"30":4,"31":5,"32":7,"33":6,"34":6,"35":9,"36":10,"37":13,"38":15,"39":4,"40":11,"41":7,"42":14,"43":18,"44":9,"45":16,"46":12,"47":17,"48":11,"49":17,"50":15,"51":16,"52":13,"53":13,"54":9,"55":7,"56":6,"57":12,"58":10,"59":10,"60":11,"61":6,"62":8,"63":8,"64":5,"65":6,"66":10,"67":8,"68":10,"69":3,"70":4,"71":5,"72":1,"73":7,"74":3,"75":3,"76":4,"77":3,"78":1,"79":2,"81":2,"82":2,"83":2,"84":3,"85":1,"86":1,"87":1,"88":3,"89":2,"90":1,"91":3,"92":3,"93":2,"94":2,"95":4},"六品":{"16":4,"17":2,"19":2,"20":2,"21":2,"22":1,"23":3,"24":4,"25":7,"26":4,"27":3,"28":4,"29":9,"30":4,"31":6,"32":6,"33":7,"34":11,"35":7,"36":10,"37":11,"38":12,"39":12,"40":8,"41":12,"42":10,"43":6,"44":11,"45":14,"46":13,"47":10,"48":9,"49":19,"50":12,"51":21,"52":14,"53":10,"54":15,"55":12,"56":9,"57":12,"58":9,"59":11,"61":8,"62":2,"63":6,"64":6,"65":11,"66":5,"67":5,"68":8,"69":5,"70":6,"71":2,"72":3,"73":5,"74":5,"75":3,"78":3,"79":4,"82":3,"83":1,"84":1,"85":1,"87":1,"88":4,"89":1,"90":2,"91":4,"92":1,"93":1,"94":1,"95":4},"七品":{"16":3,"17":2,"19":1,"21":2,"22":5,"24":3,"25":7,"26":4,"27":3,"28":9,"29":11,"30":4,"31":5,"32":7,"33":16,"34":7,"35":11,"36":12,"37":12,"38":11,"39":8,"40":10,"41":18,"42":15,"43":13,"44":16,"45":12,"46":10,"47":12,"48":17,"49":14,"50":20,"51":17,"52":12,"53":10,"54":12,"55":13,"56":10,"57":17,"58":10,"59":8,"60":7,"61":5,"62":6,"63":3,"64":10,"65":5,"66":13,"67":8,"68":11,"69":5,"70":3,"71":2,"72":4,"73":1,"74":7,"75":5,"76":1,"77":1,"78":4,"79":1,"80":3,"81":1,"83":1,"84":1,"87":2,"88":2,"89":1,"90":6,"92":2,"93":1,"94":1,"95":4},"八品":{"16":1,"17":2,"19":2,"20":1,"21":4,"22":1,"23":1,"26":3,"27":1,"28":1,"29":4,"31":5,"32":1,"33":8,"34":7,"35":4,"36":6,"37":6,"38":6,"39":13,"40":9,"41":14,"42":15,"43":10,"44":14,"45":12,"46":7,"47":12,"48":16,"49":21,"50":13,"51":17,"52":15,"53":11,"54":11,"55":17,"56":10,"57":11,"58":14,"59":7,"60":9,"61":10,"62":14,"63":9,"64":8,"65":5,"66":6,"67":6,"68":5,"69":4,"70":5,"71":8,"72":4,"73":3,"74":6,"75":2,"77":2,"78":2,"79":3,"80":2,"81":2,"85":2,"86":1,"88":1,"89":4,"91":2,"92":2,"94":2,"95":2},"九品":{"16":1,"17":2,"20":1,"21":2,"22":1,"23":1,"24":1,"26":1,"27":2,"29":2,"30":3,"31":1,"32":3,"33":6,"34":3,"35":2,"36":5,"37":4,"38":9,"39":5,"40":4,"41":7,"42":12,"43":14,"44":11,"45":7,"46":11,"47":11,"48":8,"49":8,"50":13,"51":12,"52":7,"53":16,"54":11,"55":10,"56":14,"57":5,"58":12,"59":12,"60":5,"61":4,"62":8,"63":8,"64":6,"65":5,"66":8,"67":4,"68":6,"69":4,"70":7,"71":2,"72":4,"73":1,"74":2,"75":3,"76":1,"78":3,"79":1,"80":1,"81":1,"82":2,"86":2,"87":2,"89":3,"90":1,"91":4,"92":2,"93":1}};
+
+// [名称, 俸银, 禄米(斛), 养廉银]
+const SAMPLES = [
+  ['七品京官',45,45], ['六品京官',60,60], ['四品京官',105,105],
+  ['三品京官',130,130], ['二品京官',155,155], ['一品京官',180,180],
+  ['直隶清苑知县',45,0,1200], ['直隶总督',155,0,15000]
+];
+const SAMPLE_RANK = [7,6,4,3,2,1,7,2];
+const CN = ['','一','二','三','四','五','六','七','八','九'];
+const BIRDS = ['','仙鹤','锦鸡','孔雀','云雁','白鹇','鹭鸶','鸂鶒','鹌鹑','练雀'];
+const TIERS = [['N','普通'],['R','优良'],['SR','稀有'],['SSR','史诗'],['UR','传说']];
+const QUOTE_KEY = 'qing-feng-v2-silver';
+const AGES = Object.fromEntries(Object.entries(AGE_COUNTS).map(([rank, counts]) =>
+  [rank, Object.entries(counts).flatMap(([age, n]) => Array(n).fill(Number(age)))]));
+
+const $ = id => document.getElementById(id);
+const fmt = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 1});
+const pct = new Intl.NumberFormat('zh-CN', {style: 'percent', maximumFractionDigits: 0});
+let quote = null;
+let result = null;
+
+$('sample-total').textContent = Object.values(AGES).reduce((n, list) => n + list.length, 0).toLocaleString('zh-CN');
+
+const decimal = text => {
+  const [whole, fraction = ''] = text.split('.');
+  return [BigInt(whole + fraction), 10n ** BigInt(fraction.length)];
+};
+
+// Exact comparison of the yearly silver against each salary sample (no rounding).
+function compareSalary(salary, price) {
+  const [su, ss] = decimal(salary);
+  const [pu, ps] = decimal(price);
+  const num = su * 12000n * ps * 10n;
+  const den = ss * pu * 37301n;
+  const statuses = SAMPLES.map(([, silver, rice, allowance = 0]) => {
+    const low = BigInt((silver + allowance) * 10 + rice * 7);
+    const high = BigInt((silver + allowance + rice) * 10);
+    if (num > high * den) return 'yes';
+    if (num > low * den) return 'maybe';
+    return 'no';
+  });
+  return {silver: Number(su * 12000n * ps) / Number(ss * pu * 37301n), statuses};
+}
+
+function compute(salary, age) {
+  const {silver, statuses} = compareSalary(salary, quote.price);
+  const exceeded = statuses.filter(s => s === 'yes').length;
+  const ranks = SAMPLE_RANK.filter((_, i) => statuses[i] === 'yes');
+  const rank = ranks.length ? Math.min(...ranks) : 0;
+  const ages = AGES[CN[rank || 9] + '品'];
+  const older = ages.filter(a => a > age).length + ages.filter(a => a === age).length / 2;
+  const payScore = exceeded / SAMPLES.length * 100;
+  const ageScore = older / ages.length * 100;
+  const score = Math.round((payScore + ageScore) * 5) / 10;
+  return {salary, age, silver, statuses, rank, ages, older, olderShare: older / ages.length, score, tier: Math.min(4, Math.floor(score / 20))};
+}
+
+function render(flip) {
+  const app = $('app');
+  if (!result) return;
+  const r = result;
+  app.dataset.tier = r.tier;
+  $('c-rarity').textContent = TIERS[r.tier][0];
+  $('c-score').textContent = fmt.format(r.score);
+  $('c-bird').textContent = r.rank ? BIRDS[r.rank] : '布衣';
+  $('c-patch').textContent = r.rank ? CN[r.rank] + '品补子' : '未入流';
+  $('c-rank').textContent = r.rank ? CN[r.rank] + '品' : '未入流';
+  $('c-tier').textContent = TIERS[r.tier][1];
+  $('c-silver').textContent = r.silver > 0 && r.silver < 0.05 ? '<0.1' : fmt.format(r.silver);
+  $('c-age').textContent = r.age;
+  $('c-older').textContent = pct.format(r.olderShare);
+  const group = r.rank ? '同品' : '九品';
+  $('c-flavor').textContent = '「' + group + ' ' + r.ages.length + ' 位清代官员，' + Math.floor(r.older) + ' 位比你年长。」';
+  [...$('tiers').children].forEach((el, i) => i === r.tier ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current'));
+  $('save').disabled = false;
+  renderRegister();
+  if (flip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const card = $('card');
+    card.classList.remove('flip');
+    void card.offsetWidth;
+    card.classList.add('flip');
+  }
+}
+
+function renderRegister() {
+  const statuses = result?.statuses ?? [];
+  $('annual').textContent = result ? '你的年俸折银约 ' + fmt.format(result.silver) + ' 两。' : '获取到银价后显示你的年俸折银。';
+  const label = {yes: '已超过', maybe: '视折米而定', no: '未超过'};
+  $('list').innerHTML = SAMPLES.map(([name, silver, rice, allowance = 0], i) => {
+    const low = silver + allowance + rice * 0.7, high = silver + allowance + rice;
+    const amount = rice ? fmt.format(low) + '–' + fmt.format(high) : fmt.format(high);
+    const detail = rice ? silver + ' 两俸银 + ' + rice + ' 斛禄米' : silver + ' 两俸银 + ' + allowance.toLocaleString('zh-CN') + ' 两养廉';
+    const s = statuses[i];
+    return '<div class="entry"><strong>' + name + ' · ' + amount + ' 两/年</strong><small>' + detail + '</small>' +
+      (s ? '<output data-s="' + s + '">' + label[s] + '</output>' : '') + '</div>';
+  }).join('');
+}
+
+function renderQuote(state) {
+  const el = $('price');
+  if (!quote) { el.textContent = state || '暂无银价'; return; }
+  const kind = quote.kind === 'close' ? '收盘价' : '延时价';
+  el.innerHTML = '银价 <b>' + Number(quote.price) + '</b> 元/克<br>' + quote.date + ' ' + kind + (quote.stale ? '（未能更新）' : '');
+}
+
+function read() {
+  const salary = $('salary').value.trim().replace(/[,，\s]/g, '');
+  const age = $('age').value.trim();
+  if (!/^\d{1,12}(\.\d{1,2})?$/.test(salary) || Number(salary) <= 0) return {error: '月薪请填大于 0 的数字，最多两位小数。'};
+  if (!/^\d{1,2}$/.test(age) || Number(age) < 16) return {error: '年龄请填 16–99 的整数。'};
+  return {salary: salary.replace(/^0+(?=\d)/, ''), age: Number(age)};
+}
+
+function draw(flip = true) {
+  const input = read();
+  $('err').textContent = input.error || '';
+  if (input.error) return;
+  if (!quote) { $('err').textContent = '银价还没取到，稍后再抽。'; return; }
+  result = compute(input.salary, input.age);
+  render(flip);
+  const params = new URLSearchParams({s: input.salary, a: input.age});
+  history.replaceState(null, '', '#' + params);
+}
+
+const validQuote = q => q && /^\d{1,6}\.\d{4}$/.test(q.price) && Number(q.price) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(q.date);
+
+async function loadQuote() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(QUOTE_KEY));
+    if (validQuote(cached)) { quote = cached; renderQuote(); }
+  } catch {}
+  try {
+    const response = await fetch('silver.json?t=' + Date.now(), {cache: 'no-store'});
+    const fresh = await response.json();
+    if (!validQuote(fresh)) throw new Error('bad quote');
+    quote = fresh;
+    try { localStorage.setItem(QUOTE_KEY, JSON.stringify(fresh)); } catch {}
+    renderQuote();
+  } catch {
+    renderQuote(quote ? '' : '银价暂时取不到');
+  }
+}
+
+// ---- Card image (canvas) ----
+function cardImage() {
+  const r = result, W = 720, H = 1080, s = 2;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const css = name => getComputedStyle($('app')).getPropertyValue(name).trim();
+  const serif = css('--serif'), sans = css('--sans');
+  g.fillStyle = css('--bg'); g.fillRect(0, 0, W, H);
+  const round = (x, y, w, h, rad) => { g.beginPath(); g.roundRect(x, y, w, h, rad); };
+  // frame
+  const fx = 60, fy = 70, fw = 600, fh = 880;
+  const grad = g.createLinearGradient(fx, fy, fx + fw, fy + fh);
+  grad.addColorStop(0, css('--rar-light')); grad.addColorStop(.45, css('--rar')); grad.addColorStop(1, css('--rar-dark'));
+  g.shadowColor = css('--rar-glow'); g.shadowBlur = 60;
+  round(fx, fy, fw, fh, 28); g.fillStyle = grad; g.fill();
+  g.shadowBlur = 0;
+  const ix = fx + 20, iy = fy + 20, iw = fw - 40, ih = fh - 40;
+  round(ix, iy, iw, ih, 16); g.fillStyle = css('--panel'); g.fill();
+  g.save(); round(ix, iy, iw, ih, 16); g.clip();
+  // header
+  g.textBaseline = 'middle';
+  g.fillStyle = css('--rar'); g.font = '900 44px ' + sans; g.textAlign = 'left'; g.fillText(TIERS[r.tier][0], ix + 24, iy + 46);
+  g.font = '800 28px ' + sans; g.textAlign = 'right'; g.fillText(fmt.format(r.score), ix + iw - 24, iy + 46);
+  g.fillStyle = css('--text'); g.font = '700 32px ' + serif; g.textAlign = 'center'; g.fillText('清 俸 官 员 卡', ix + iw / 2, iy + 46);
+  // art
+  const ay = iy + 92, ah = 380, cx = ix + iw / 2, cy = ay + ah / 2;
+  const rad = g.createRadialGradient(cx, cy, 0, cx, cy, iw * .7);
+  rad.addColorStop(0, css('--art1')); rad.addColorStop(.75, css('--art2'));
+  g.fillStyle = rad; g.fillRect(ix, ay, iw, ah);
+  g.save(); g.beginPath(); g.rect(ix, ay, iw, ah); g.clip();
+  g.fillStyle = css('--ray');
+  for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, iw, a, a + Math.PI / 18); g.fill(); }
+  g.restore();
+  g.fillStyle = css('--art-text'); g.font = '900 116px ' + serif; g.fillText(r.rank ? BIRDS[r.rank] : '布衣', cx, cy - 14);
+  g.fillStyle = css('--art-sub'); g.font = '600 26px ' + serif; g.fillText((r.rank ? CN[r.rank] + ' 品 补 子' : '未 入 流'), cx, cy + 86);
+  // rank row
+  const ry = ay + ah;
+  g.fillStyle = css('--line'); g.fillRect(ix, ry, iw, 2); g.fillRect(ix, ry + 100, iw, 2);
+  g.fillStyle = css('--text'); g.textAlign = 'left'; g.font = '900 52px ' + serif; g.fillText(r.rank ? CN[r.rank] + '品' : '未入流', ix + 24, ry + 52);
+  g.fillStyle = css('--rar'); g.textAlign = 'right'; g.font = '700 28px ' + sans; g.fillText(TIERS[r.tier][1], ix + iw - 24, ry + 52);
+  // stats
+  const sy = ry + 160, cols = [[fmt.format(r.silver), '年俸（两）'], [String(r.age), '年龄'], [pct.format(r.olderShare), '同品比你年长']];
+  cols.forEach(([v, l], k) => {
+    const x = ix + iw / 6 + k * iw / 3;
+    g.textAlign = 'center'; g.fillStyle = css('--text'); g.font = '800 40px ' + sans; g.fillText(v, x, sy);
+    g.fillStyle = css('--muted'); g.font = '22px ' + sans; g.fillText(l, x, sy + 44);
+  });
+  g.fillStyle = css('--muted'); g.font = '500 25px ' + serif;
+  g.fillText($('c-flavor').textContent, cx, sy + 120);
+  g.restore();
+  // footer
+  g.textAlign = 'center'; g.fillStyle = css('--accent'); g.font = '700 34px ' + serif; g.fillText('清 俸 折 算 簿', W / 2, 992);
+  g.fillStyle = css('--muted'); g.font = '22px ' + sans; g.fillText('月薪 ' + Number(r.salary).toLocaleString('zh-CN') + ' 元 · 银价 ' + Number(quote.price) + ' 元/克 · ' + quote.date, W / 2, 1030);
+  g.fillText(location.host + location.pathname.replace(/index\.html$/, ''), W / 2, 1060);
+  return c.toDataURL('image/png');
+}
+
+$('form').addEventListener('submit', e => { e.preventDefault(); draw(true); });
+$('save').addEventListener('click', () => {
+  if (!result) return;
+  $('preview-img').src = cardImage();
+  $('preview').showModal();
+});
+$('close').addEventListener('click', () => $('preview').close());
+$('download').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = $('preview-img').src; a.download = '清俸官员卡.png'; a.click();
+});
+$('share').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); $('share').textContent = '已复制'; }
+  catch { $('share').textContent = '复制失败'; }
+  setTimeout(() => { $('share').textContent = '复制链接'; }, 1600);
+});
+
+// Restore inputs from a shared link (#s=5000&a=25).
+const shared = new URLSearchParams(location.hash.slice(1));
+if (shared.get('s')) $('salary').value = shared.get('s');
+if (shared.get('a')) $('age').value = shared.get('a');
+renderRegister();
+loadQuote().then(() => { if (quote) draw(true); });
+</script>
+</body>
+</html>
