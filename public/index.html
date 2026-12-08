@@ -329,20 +329,16 @@ function cardImage() {
   g.fillStyle = css('--line'); g.fillRect(ix, ry, iw, 2); g.fillRect(ix, ry + 100, iw, 2);
   g.fillStyle = css('--text'); g.textAlign = 'left'; g.font = '900 52px ' + serif; g.fillText(r.rank ? CN[r.rank] + '品' : '未入流', ix + 24, ry + 52);
   g.fillStyle = css('--rar'); g.textAlign = 'right'; g.font = '700 28px ' + sans; g.fillText(TIERS[r.tier][1], ix + iw - 24, ry + 52);
-  // stats
-  const sy = ry + 160, cols = [[fmt.format(r.silver), '年俸（两）'], [String(r.age), '年龄'], [pct.format(r.olderShare), '同品比你年长']];
-  cols.forEach(([v, l], k) => {
-    const x = ix + iw / 6 + k * iw / 3;
-    g.textAlign = 'center'; g.fillStyle = css('--text'); g.font = '800 40px ' + sans; g.fillText(v, x, sy);
-    g.fillStyle = css('--muted'); g.font = '22px ' + sans; g.fillText(l, x, sy + 44);
-  });
-  g.fillStyle = css('--muted'); g.font = '500 25px ' + serif;
-  g.fillText($('c-flavor').textContent, cx, sy + 120);
+  // beaten share (no salary or age on the shared image)
+  const group = r.rank ? '同品级' : '九品';
+  g.textAlign = 'center';
+  g.fillStyle = css('--muted'); g.font = '500 26px ' + serif; g.fillText('打败了', cx, ry + 150);
+  g.fillStyle = css('--rar'); g.font = '900 96px ' + sans; g.fillText(pct.format(r.olderShare), cx, ry + 232);
+  g.fillStyle = css('--muted'); g.font = '500 26px ' + serif; g.fillText('的' + group + '清代官员', cx, ry + 310);
   g.restore();
   // footer
-  g.textAlign = 'center'; g.fillStyle = css('--accent'); g.font = '700 34px ' + serif; g.fillText('清 俸 折 算 簿', W / 2, 992);
-  g.fillStyle = css('--muted'); g.font = '22px ' + sans; g.fillText('月薪 ' + Number(r.salary).toLocaleString('zh-CN') + ' 元 · 银价 ' + Number(quote.price) + ' 元/克 · ' + quote.date, W / 2, 1030);
-  g.fillText(location.host + location.pathname.replace(/index\.html$/, ''), W / 2, 1060);
+  g.textAlign = 'center'; g.fillStyle = css('--accent'); g.font = '700 34px ' + serif; g.fillText('清 俸 折 算 簿', W / 2, 1000);
+  g.fillStyle = css('--muted'); g.font = '22px ' + sans; g.fillText(location.host + location.pathname.replace(/index\.html$/, ''), W / 2, 1044);
   return c.toDataURL('image/png');
 }
 
